@@ -6,7 +6,8 @@
     <title>Micebox Web</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <script src="header-footer.js"></script>
     <style>
         body {
             margin: 0;
@@ -17,23 +18,75 @@
             color: white; /* Default text color */
         }
 
+        /* Lightbox Styles */
+        #lightbox-overlay {
+            display: none; /* Hidden by default */
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8); /* Semi-transparent black background */
+            z-index: 9999; /* Ensure it's on top of everything */
+            justify-content: center;
+            align-items: center;
+        }
+
+        #lightbox-content {
+            position: relative;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            width: 600px; /* Fixed width as requested */
+            height: 800px; /* Fixed height as requested */
+            display: flex; /* Use flex to center the image inside */
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Hide any overflow if image is larger than content box */
+        }
+
+        #lightbox-image {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto; /* Allow natural width based on aspect ratio */
+            height: auto; /* Allow natural height based on aspect ratio */
+            object-fit: contain; /* Ensure the entire image is visible, letterboxing if needed */
+            display: block; /* Remove extra space below image */
+        }
+
+        #lightbox-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #333;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10000; /* Ensure close button is clickable */
+        }
+
+        #lightbox-close-btn:hover {
+            color: #000;
+        }
+
         h1 {
-            font-family: sans-serif;
-            font-weight: 700;
-            font-size: 48px;
-            margin-bottom: 32px; /* 增加標題與下方內容的間距 */
+            font-family: 'Zen Maru Gothic', sans-serif;
+            font-weight: 500;
+            font-size: 36px;
+            margin-bottom: 24px;
         }
 
         h2 {
             font-weight: 400;
-            font-size: 16px;
-            line-height: 16px;
+            font-size: 15px;
+            line-height: 1.5;
         }
 
         h3 {
-            font-weight: 700;
-            font-size: 24px;
-            margin-bottom: 16px; /* 增加標題與下方內容的間距 */
+            font-weight: 500;
+            font-size: 19px;
+            margin-bottom: 12px;
         }
 
         .lake-blue-overlay {
@@ -70,6 +123,10 @@
             box-sizing: border-box;
             background-color: rgba(0, 0, 0, 0); /* Transparent header */
             transition: background-color 0.3s ease;
+        }
+
+        .logo a {
+            display: inline-block;
         }
 
         .logo img {
@@ -181,8 +238,8 @@
             margin-bottom: 12px; /* Add a small, consistent space after each line */
         }
         #brand-intro .content-box h3 {
-            margin-top: 24px;   /* Add more space before the quote */
-            margin-bottom: 24px;/* and after the quote */
+            margin-top: 16px;   /* Add consistent space before the quote */
+            margin-bottom: 16px;/* and after the quote */
         }
 
         /* --- Gallery Section --- */
@@ -526,9 +583,9 @@
             bottom: 50px; /* Position it a bit up from the bottom */
             left: 50%;
             transform: translateX(-50%);
-            width: 800px; /* Set a fixed width of 600px */
+            width: 1000px; /* Set to 1000px to show 4 images (4 * 250px effective width) */
             max-width: 90vw; /* Ensure it doesn't overflow on smaller screens */
-            height: 200px; /* Adjust height as needed */
+            height: 320px; /* Match the height of the carousel slides */
             overflow: hidden;
             /* Creates the 50px fade-out effect on the left and right edges */
             -webkit-mask-image: linear-gradient(to right, transparent, black 50px, black calc(100% - 50px), transparent);
@@ -537,14 +594,13 @@
 
         .carousel-track {
             display: flex;
-            /* 5 images * 250px width * 2 for duplication */
-            width: calc(250px * 10); 
-            animation: scroll 25s linear infinite;
+            /* Width and animation will be dynamically set by JavaScript */
+            will-change: transform; /* Hint to the browser for animation optimization */
         }
 
         .carousel-slide {
-            width: 250px; /* Fixed width for each slide */
-            height: 200px; /* Match container height */
+            width: 230px; /* Calculated for 4 images in 1000px width with 3:4 aspect ratio */
+            height: 320px; /* Calculated for 3:4 aspect ratio with 230px width */
             flex-shrink: 0;
             padding: 0 10px; /* Spacing between images */
             box-sizing: border-box;
@@ -553,7 +609,8 @@
         .carousel-slide img {
             width: 100%;
             height: 100%;
-            object-fit: cover;
+            object-fit: cover; /* This will crop the image to fit the 3:4 aspect ratio */
+            cursor: pointer; /* Indicate that the image is clickable */
             border-radius: 8px;
         }
 
@@ -562,7 +619,7 @@
                 transform: translateX(0);
             }
             to {
-                transform: translateX(calc(-250px * 5));
+                /* This will be dynamically set by JavaScript */
             }
         }
 
@@ -607,21 +664,7 @@
 </head>
 <body>
     <div class="lake-blue-overlay"></div>
-    <header class="navbar">
-        <div class="logo"><img src="images/logo.png" alt="Brand Logo"></div>
-        <nav class="main-nav">
-            <ul>
-                <li><a href="#">Menu 1</a></li>
-                <li><a href="#">Menu 2</a></li>
-                <li><a href="#">Menu 3</a></li>
-                <li><a href="#">Menu 4</a></li>
-            </ul>
-            <div class="header-icons">
-                <a href="#"><img src="images/icon_ig.svg" alt="Instagram"></a>
-                <a href="#"><img src="images/icon_fb.svg" alt="Facebook"></a>
-            </div>
-        </nav>
-    </header>
+    <site-header></site-header>
 
     <main>
         <section class="hero-section"></section>
@@ -803,17 +846,35 @@
         </section>
     </main>
     
-    <footer>
-        <p class="copyright"></p>
-    </footer>
+    <site-footer></site-footer>
     
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // --- 自動更新版權年份 ---
-            const copyrightElement = document.querySelector('.copyright');
-            if (copyrightElement) {
-                const currentYear = new Date().getFullYear();
-                copyrightElement.textContent = `© Copyright 鼠鼠盒子 MICEBOX ${currentYear}`;
+
+            // --- Lightbox Logic ---
+            const lightboxOverlay = document.getElementById('lightbox-overlay');
+            const lightboxImage = document.getElementById('lightbox-image');
+            const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
+
+            // Function to close the lightbox
+            const closeLightbox = () => {
+                if (lightboxOverlay) {
+                    lightboxOverlay.style.display = 'none';
+                    lightboxImage.src = ''; // Clear image source to prevent showing old image briefly
+                }
+            };
+
+            // Event listeners for closing the lightbox
+            if (lightboxCloseBtn) {
+                lightboxCloseBtn.addEventListener('click', closeLightbox);
+            }
+            if (lightboxOverlay) {
+                lightboxOverlay.addEventListener('click', (event) => {
+                    // Only close if clicking on the overlay background itself, not the content inside
+                    if (event.target === lightboxOverlay) {
+                        closeLightbox();
+                    }
+                });
             }
 
             // --- Brand Intro Carousel Logic ---
@@ -821,38 +882,80 @@
                 const carouselTrack = document.querySelector('#brand-intro .carousel-track');
                 if (!carouselTrack) return;
 
-                // A list of 'goods_' images. We'll repeat them to get to 5.
-                // This simulates "automatically fetching" them from the file system.
-                const goodsImages = [
-                    'goods_tape01.webp',
-                    'goods_tape02.webp',
-                    'goods_fugure.webp'
-                ];
-
-                const imagesToDisplay = [];
-                const totalSlides = 5; // We want to display 5 images at a time
-                for (let i = 0; i < totalSlides; i++) {
-                    imagesToDisplay.push(goodsImages[i % goodsImages.length]);
+                // Automatically generate the image pool for comic_1.webp to comic_8.webp.
+                const comicImages = [];
+                const totalImages = 8;
+                for (let i = 1; i <= totalImages; i++) {
+                    comicImages.push(`comic_${i}.webp`);
                 }
+
+                // The previous logic for slicing is removed as we now have a fixed pool of 8 images.
+                
+                if (comicImages.length === 0) {
+                    console.warn("No comic images found or specified for the carousel. Carousel will be empty.");
+                    return;
+                }
+
+                // Clear existing slides before adding new ones (important if setupBrandCarousel is called multiple times)
+                carouselTrack.innerHTML = '';
 
                 // Use a DocumentFragment for better performance when adding many elements
                 const fragment = document.createDocumentFragment();
 
-                const createSlide = (imageName, index) => {
+                const createSlide = (imageName) => {
                     const slide = document.createElement('div');
                     slide.className = 'carousel-slide';
                     const img = document.createElement('img');
                     img.src = `images/${imageName}`;
-                    img.alt = `商品圖片 ${index + 1}`; // Use more descriptive alt text
+                    img.alt = `漫畫圖片: ${imageName.replace('.webp', '').replace('_', ' ')}`; // More descriptive alt text
+                    // Add click event listener to open the lightbox
+                    img.addEventListener('click', () => {
+                        if (lightboxOverlay && lightboxImage) {
+                            lightboxImage.src = img.src;
+                            lightboxOverlay.style.display = 'flex'; // Use flex to show and center
+                        }
+                    });
                     slide.appendChild(img);
                     return slide;
                 };
 
-                // Append original slides and their duplicates for the seamless loop
-                imagesToDisplay.forEach((name, i) => fragment.appendChild(createSlide(name, i)));
-                imagesToDisplay.forEach((name, i) => fragment.appendChild(createSlide(name, i)));
+                // Append the entire pool of comic images, then duplicate it for seamless looping.
+                comicImages.forEach(name => fragment.appendChild(createSlide(name)));
+                comicImages.forEach(name => fragment.appendChild(createSlide(name)));
                 
                 carouselTrack.appendChild(fragment);
+
+                // --- Dynamically update CSS for animation based on the actual number of images ---
+                const slideEffectiveWidth = 230 + 10 + 10; // From .carousel-slide width (230px) and padding (2 * 10px)
+                const numberOfImagesInPool = comicImages.length;
+                const totalTrackWidth = slideEffectiveWidth * numberOfImagesInPool * 2; // Original set + duplicated set
+                const scrollDistance = slideEffectiveWidth * numberOfImagesInPool; // Scroll one full set
+
+                // Calculate animation duration. Let's aim for a consistent speed, e.g., 5 seconds per image.
+                const animationDuration = numberOfImagesInPool * 5; // seconds
+
+                // Inject or update a style block for the dynamic CSS
+                let dynamicCarouselStyle = document.getElementById('dynamic-carousel-style');
+                if (!dynamicCarouselStyle) {
+                    dynamicCarouselStyle = document.createElement('style');
+                    dynamicCarouselStyle.id = 'dynamic-carousel-style';
+                    document.head.appendChild(dynamicCarouselStyle);
+                }
+
+                dynamicCarouselStyle.textContent = `
+                    #brand-intro .carousel-track {
+                        width: ${totalTrackWidth}px;
+                        animation: scroll ${animationDuration}s linear infinite;
+                    }
+                    @keyframes scroll {
+                        from {
+                            transform: translateX(0);
+                        }
+                        to {
+                            transform: translateX(-${scrollDistance}px);
+                        }
+                    }
+                `;
             };
             setupBrandCarousel();
 
@@ -1006,5 +1109,14 @@
             }
         });
     </script>
+
+    <!-- Lightbox HTML Structure -->
+    <!-- Moved before the script tag so JavaScript can find these elements on DOMContentLoaded -->
+    <div id="lightbox-overlay">
+        <div id="lightbox-content">
+            <span id="lightbox-close-btn">&times;</span>
+            <img id="lightbox-image" src="" alt="Enlarged comic image">
+        </div>
+    </div>
 </body>
 </html>
