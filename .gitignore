@@ -1,0 +1,8 @@
+# 未使用的原始高解析素材與暫存檔（不推送至 GitHub Pages）
+images/unused/
+scratch_*.png
+
+# 系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
+.vscode/
