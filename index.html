@@ -3397,18 +3397,9 @@
                 'img_5.webp': '春日花園裡的秘密小冒險。',
                 'img_6.webp': '享受一個人的悠閒閱讀時光。',
                 'img_7.webp': '冬天一起窩在軟綿綿的毛毯裡取暖。',
-                'img_8.webp': '願每隻小鼠鼠都能做個香甜的美夢。',
-                'comic_1.webp': '第 1 話：早晨的起床大作戰！',
-                'comic_2.webp': '第 2 話：麵包屑的奇幻漂流。',
-                'comic_3.webp': '第 3 話：藏在抽屜裡的秘密寶藏。',
-                'comic_4.webp': '第 4 話：今天也想吃好多葵花子！',
-                'comic_5.webp': '第 5 話：午睡時間的甜蜜美夢。',
-                'comic_6.webp': '第 6 話：滾輪上的馬拉松大賽。',
-                'comic_7.webp': '第 7 話：好朋友的野餐時光。',
-                'comic_8.webp': '第 8 話：大家一起過好日子！'
+                'img_8.webp': '願每隻小鼠鼠都能做個香甜的美夢。'
             };
 
-            let refreshBrandComicCaptions = null;
             const loadCaptionsFromTxt = () => {
                 fetch('captions.txt')
                     .then(r => r.ok ? r.text() : Promise.reject())
@@ -3423,7 +3414,6 @@
                                 if (filename) imageCaptions[filename] = caption;
                             }
                         });
-                        if (typeof refreshBrandComicCaptions === 'function') refreshBrandComicCaptions();
                     })
                     .catch(() => {});
             };
